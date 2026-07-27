@@ -249,16 +249,17 @@ export function toDatasource(
   ds: DatasourceYaml,
 ): Datasource {
   if (ds?.postgresql) {
-    return {
-      postgresql: {
-        database: ds.postgresql.database,
-        schema: ds.postgresql.schema,
-        cloudSql: {
-          instance: `projects/${projectId}/locations/${locationId}/instances/${ds.postgresql.cloudSql.instanceId}`,
-        },
-        schemaValidation: ds.postgresql.schemaValidation,
-      },
+    const postgresql: PostgreSql = {
+      database: ds.postgresql.database,
+      schema: ds.postgresql.schema,
+      schemaValidation: ds.postgresql.schemaValidation,
     };
+    if (ds.postgresql.cloudSql) {
+      postgresql.cloudSql = {
+        instance: `projects/${projectId}/locations/${locationId}/instances/${ds.postgresql.cloudSql.instanceId}`,
+      };
+    }
+    return { postgresql };
   }
   if (ds?.httpGraphql) {
     return {

@@ -15,7 +15,7 @@ import { getProject } from "./management/projects";
 import { reconcileStudioFirebaseProject } from "./management/studio";
 import { requireAuth } from "./requireAuth";
 import { Options } from "./options";
-import { isFirebaseStudio } from "./env";
+import { isFirebaseStudio, detectAIAgent } from "./env";
 import * as experiments from "./experiments";
 import { showDeprecationWarningBefore, showDeprecationWarningAfter } from "./extensions/warnings";
 
@@ -314,7 +314,8 @@ export class Command {
     if (
       !process.stdin.isTTY ||
       getInheritedOption(options, "nonInteractive") ||
-      getInheritedOption(options, "json") // --json implies --non-interactive.
+      getInheritedOption(options, "json") || // --json implies --non-interactive.
+      detectAIAgent() !== "unknown"
     ) {
       options.nonInteractive = true;
     }
@@ -322,6 +323,12 @@ export class Command {
     // allow override of detected non-interactive with --interactive flag
     if (getInheritedOption(options, "interactive")) {
       options.nonInteractive = false;
+    }
+
+    if (options.nonInteractive) {
+      process.env.NON_INTERACTIVE = "true";
+    } else {
+      delete process.env.NON_INTERACTIVE;
     }
 
     if (getInheritedOption(options, "debug")) {

@@ -23,7 +23,7 @@ export interface BasicOptions<T> {
 export function guard<T>(
   opts: BasicOptions<T>,
 ): { shouldReturn: true; value: T } | { shouldReturn: false; value: undefined } {
-  if (!opts.nonInteractive) {
+  if (!opts.nonInteractive && process.env.NON_INTERACTIVE !== "true") {
     return { shouldReturn: false, value: undefined };
   }
   if (typeof opts.default !== "undefined") {
